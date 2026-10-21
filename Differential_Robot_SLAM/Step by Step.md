@@ -7,9 +7,19 @@ we can reduce the IMU systematic error with calibration for each sensor in IMU92
 * Missaligment attached error.
 * Hard iron and soft iron distortion
 
+How to Calibrate the IMU9250 Sensor?
+- Put Sensor in stable area, no vibration, no tilted and facing upward (z in +1.0g)
+- *Gyroscope Bias* : Calculate Bias Average in X,Y,Z axis within time span and several iteration
+- *Acelerometer Bias* : Calculate Bias Average in Y and X axis within time span and several iteration. X and Y axis should 0.0g and Z axis should show 1.0g
+- *Magnetometer Hard Iron* : Rotate the Sensor 360deg forming the number 8 along 3D axis during 15-20s. Check Minimun and Maximum for each axis. Offset -(max-min)/2
+
+``See Folder /Testing_Part/MPU9250_Calibration``
+
 **Reference**
 
+* G.Štebe, P. Krapež, J. Podobnik, D. Kogoj, *Trajectory Tracking of an Oscillating Movement with a Low-Cost IMU in Geodetic Surveying Applications, Measurement* (2021), [doi:](https://doi.org/10.1016/j.measurement.2021.109207)
 * https://www.bettlink.com/blog/imu-sensor-guide
+* https://www.robocloudhub.tech/learn/blog/sensor-fusion
 
 #### Madgwick Filter Algorithm
 
