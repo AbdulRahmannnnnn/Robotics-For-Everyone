@@ -15,6 +15,14 @@ How to Calibrate the IMU9250 Sensor?
 
 ``See Folder /Testing_Part/MPU9250_Calibration``
 
+We can used several package to calibrate IMU Sensors:
+- [robot_calibration](https://github.com/mikeferguson/robot_calibration), Calibration package for Magnetomete, Wheel seperation and gyro z.
+```bash
+ros2 run robot_calibration base_calibration_node --ros-args   -r odom:=/odom_wheel   -r imu:=/imu/raw   -r base_scan:=/scan   -p min_angle:=-0.05   -p max_angle:=0.05
+```
+- [magnetometer_pipeline](https://wiki.ros.org/magnetometer_pipeline)
+- [Nav2 Odometry Calibration](https://docs.nav2.org/jazzy/getting_started/nav2_behavior_trees/trees/odometry_calibration/odometry_calibration/#odometry-calibration)
+
 **Reference**
 
 * G.Štebe, P. Krapež, J. Podobnik, D. Kogoj, *Trajectory Tracking of an Oscillating Movement with a Low-Cost IMU in Geodetic Surveying Applications, Measurement* (2021), [doi:](https://doi.org/10.1016/j.measurement.2021.109207)
