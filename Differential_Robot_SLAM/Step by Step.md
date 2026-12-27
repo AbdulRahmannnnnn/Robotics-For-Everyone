@@ -143,12 +143,22 @@ io_test-1] -------Calibration Results-------
 [io_test-1] LiDAR-odom y: -0.00258419
 [io_test-1] LiDAR-odom yaw: 0.0111074
 ```
-we can put this value to robot_params.yaml to change RPLiDAR position on URDF file
+we can put this value to `robot_params.yaml` to change RPLiDAR position on URDF file
 <p align= "center">
      <img src= "/images/lidar_parameters.png"
      alt="lidar_parameters"
      width="60%" />
 </p>
+
+```xml
+<joint name="laser_joint"
+         type="fixed">
+    <parent link="base_link"/>
+    <child link="laser_link"/>
+    <origin xyz="${lidar.x} ${lidar.y} ${lidar.z}"
+        rpy="0.0 0.0 ${lidar.yaw}"/> <!-- based on lidar position calibration-->
+  </joint>
+```
 
 #### Extended Kalman Filter Localization
 
