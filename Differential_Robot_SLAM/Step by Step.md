@@ -132,8 +132,52 @@ UMBmark is primarily designed to identify and compensate the two dominant system
 * Changbae Jung and Woojin Chung, *Design of Test Tracks for Odometry Calibration of Wheeled Mobile Robots*, Adv Robotic Sy, 2011, Vol. 8, No. 4, 1-9.
   [Paper PDF](https://www.researchgate.net/publication/221915426_Design_of_Test_Tracks_for_Odometry_Calibration_of_Wheeled_Mobile_Robots)
 
----
+#### Wheel Odometry Calibration
+In this step we need to check the actual odometry wheel parameters to increase wheel odometry acuraccy. There are open source package that can calculate wheel speed and LiDAR displacement relative as a quadratic equation without know the its previous trajectory to corrected simultaneous both left and right wheel radius, axle between wheel aka wheel base and LiDAR position on the robot. This package available for ROS1 and ROS2.
 
+clone the repository or you can use from my this repository because i have modified the program to make this package easy to use in my project:
+```bash
+cd ~/ros2_ws/src
+git clone https://github.com/MegviiRobot/OdomLaserCalibraTool.git
+cd ..
+colcon build
+source install/setup.bash
+```
+Running the node to check rosbag file and calculate the value:
+```bash
+ros2 launch laser_odom_calibration example.launch.py \
+  file_path:=/path/to/bags bagname:=rosbag \
+  laser_topic:=scan odom_topic:=odom
+```
+and wait the process until show the output:
+```bash
+[io_test-1] [1798379305.724531]: Sync finished!
+[io_test-1] [1798379305.726882]: Sync results saved!
+[io_test-1] J: -0.13214
+[io_test-1] 0.132498
+[io_test-1] 
+[io_test-1] -------Calibration Results-------
+[io_test-1] Axle between wheels: 0.239151
+[io_test-1] LiDAR-odom x: -0.00998935
+[io_test-1] LiDAR-odom y: -0.00258419
+[io_test-1] LiDAR-odom yaw: 0.0111074
+[io_test-1] Left wheel radius: 0.0315778
+[io_test-1] Right wheel radius: 0.0316223
+[io_test-1] 
+[io_test-1] -------Errors (std dev)-------
+[io_test-1] LiDAR-odom x: 0.691754 mm
+[io_test-1] LiDAR-odom y: 0.308252 mm
+[io_test-1] LiDAR-odom yaw: 0.189252 deg
+[io_test-1] 
+[io_test-1] -------Uncertainty-------
+[io_test-1] Uncertainty Left wheel radius : 0.118285 mm 
+[io_test-1] Uncertainty Right wheel radius : 0.11714 mm 
+[io_test-1] Uncertainty Axle between wheels : 1.02704 mm 
+[io_test-1] Uncertainty LiDAR-odom-x : 0.266762 mm 
+[io_test-1] Uncertainty LiDAR-odom-y : 0.63205 mm 
+[io_test-1] Uncertainty LiDAR-odom-yaw : 0.0830923 deg 
+[INFO] [io_test-1]: process has finished cleanly [pid 31457]
+```
 #### Extrinsic 2D LiDAR Calibration
 
 As we mention before, we can use `OdomLaserCalibraTool` to calibrate extrinsic parameter between a LiDAR and odometry, so in this project i still use this package to check LiDAR position relative from base link that we have define in URDF file. if you have run the command on previous step after recorded /scan and /wheel_odom topic in rosbag and move the robot with some variety movement (rotation in place, forward, backward, etc), we will get this output:
