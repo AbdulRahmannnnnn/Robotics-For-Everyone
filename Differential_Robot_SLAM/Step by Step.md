@@ -150,6 +150,7 @@ we can put this value to `robot_params.yaml` to change RPLiDAR position on URDF 
      width="60%" />
 </p>
 
+In URDF file, I used  input value for x,y,z and yaw of the lidar from lidar_mount parameters on `robot_params.yaml`
 ```xml
 <joint name="laser_joint"
          type="fixed">
