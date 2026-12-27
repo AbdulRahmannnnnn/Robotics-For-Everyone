@@ -1,3 +1,5 @@
+### Calibration
+
 #### IMU Calibration
 
 we can reduce the IMU systematic error with calibration for each sensor in IMU9250. systematic error :
@@ -13,13 +15,15 @@ How to Calibrate the IMU9250 Sensor?
 - *Acelerometer Bias* : Calculate Bias Average in Y and X axis within time span and several iteration. X and Y axis should 0.0g and Z axis should show 1.0g
 - *Magnetometer Hard Iron* : Rotate the Sensor 360deg forming the number 8 along 3D axis during 15-20s. Check Minimun and Maximum for each axis. Offset -(max-min)/2
 
-``See Folder /Testing_Part/MPU9250_Calibration``
+``See Folder /Testing_Part/MPU9250_Calibration``, so you can use this program to calibrate the imu sensor. 
 
-We can used several package to calibrate IMU Sensors:
-- [robot_calibration](https://github.com/mikeferguson/robot_calibration), Calibration package for Magnetomete, Wheel seperation and gyro z.
+if you have attached the sensor on the robot chassis, We can used several package to calibrate IMU Sensors:
+[robot_calibration](https://github.com/mikeferguson/robot_calibration), provide Calibration package for 3D Camera Intrinsics and Extrinsics, Magnetometer, Wheel seperation and gyro z. In this robot we will use this package to compare lidar and wheel odometry result and corrected laser position in URDF file
 ```bash
 ros2 run robot_calibration base_calibration_node --ros-args   -r odom:=/odom_wheel   -r imu:=/imu/raw   -r base_scan:=/scan   -p min_angle:=-0.05   -p max_angle:=0.05
 ```
+[OdomLaserCalibraTool](https://github.com/MegviiRobot/OdomLaserCalibraTool), provide Extrinsic Calibration of a Odom and 2d Laser tool for differential mobile robot, available for ROS1 and ROS2
+
 - [magnetometer_pipeline](https://wiki.ros.org/magnetometer_pipeline)
 - [Nav2 Odometry Calibration](https://docs.nav2.org/jazzy/getting_started/nav2_behavior_trees/trees/odometry_calibration/odometry_calibration/#odometry-calibration)
 
@@ -129,6 +133,22 @@ UMBmark is primarily designed to identify and compensate the two dominant system
   [Paper PDF](https://www.researchgate.net/publication/221915426_Design_of_Test_Tracks_for_Odometry_Calibration_of_Wheeled_Mobile_Robots)
 
 ---
+
+#### Extrinsic 2D LiDAR Calibration
+
+As we mention before, we can use `OdomLaserCalibraTool` to calibrate extrinsic parameter between a LiDAR and odometry, so in this project i still use this package to check LiDAR position relative from base link that we have define in URDF file. if you have run the command on previous step after recorded /scan and /wheel_odom topic in rosbag and move the robot with some variety movement (rotation in place, forward, backward, etc), we will get this output:
+```bash
+io_test-1] -------Calibration Results-------
+[io_test-1] LiDAR-odom x: -0.00998935
+[io_test-1] LiDAR-odom y: -0.00258419
+[io_test-1] LiDAR-odom yaw: 0.0111074
+```
+we can put this value to robot_params.yaml to change RPliDAR position on URDF file
+<p align= "center">
+     <img src= "/images/lidar_parameters.png"
+     alt="lidar_parameters"
+     width="100%" />
+</p>
 
 #### Extended Kalman Filter Localization
 
