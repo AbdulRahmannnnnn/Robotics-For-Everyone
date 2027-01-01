@@ -247,7 +247,11 @@ As we know, Dead reckoning have limitation since this methode have errors caused
   width="100% " />
 </p>
 
-##### Differential Drive Motion Model
+for better result /odometry/filtered from EKF as accurate as possible, lets try this step:
+##### Measurement Covariance Tuning(Matriks R from Sensor Data)
+EKF algorithm decide which sensor should more trusted based on covariance value for each data topic
+
+#### Differential Drive Motion Model
 
 Motion model used for Extended Kalman filter (EKF) to predict robot's position displacement based on initial position and motion input
 
