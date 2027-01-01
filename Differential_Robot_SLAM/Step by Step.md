@@ -133,7 +133,7 @@ UMBmark is primarily designed to identify and compensate the two dominant system
   [Paper PDF](https://www.researchgate.net/publication/221915426_Design_of_Test_Tracks_for_Odometry_Calibration_of_Wheeled_Mobile_Robots)
 
 #### Wheel Odometry Calibration
-In this step we need to check the actual odometry wheel parameters to increase wheel odometry acuraccy. There are open source package that can calculate wheel speed and LiDAR displacement relative as a quadratic equation without know the its previous trajectory to corrected simultaneous both left and right wheel radius, axle between wheel aka wheel base and LiDAR position on the robot. This package available for ROS1 and ROS2.
+In this step we need to check the actual odometry wheel parameters to increase wheel odometry acuraccy. There are open source package `OdomLaserCalibraTool` that can calculate wheel speed and LiDAR displacement relative as a quadratic equation without know the its previous trajectory to corrected simultaneous both left and right wheel radius, axle between wheel aka wheel base and LiDAR position on the robot. This package available for ROS1 and ROS2.
 
 clone the repository or you can use from my this repository because i have modified the program to make this package easy to use in my project:
 ```bash
@@ -143,6 +143,16 @@ cd ..
 colcon build
 source install/setup.bash
 ```
+run the command to record the message using rosbag which will use to calculate the correction:
+```bash
+ros2 bag record -o filename /scan /odom_wheel /cmd_vel
+```
+using joystick or teleop_twist_keyboard node to move the robot. For Better Analysis, i suggest to you to follow this step:
+- run the robot in flat surface area and there are landmarks in environment that lidar can detect properly(avoid glass or steel etc).
+- try with low speed first, 0.10 m/s and 0.20 rad/s is better if you use low cost lidar like RPLiDAR A1 to avoid failing scanning. 
+- run the robot with various movement(rotate in place, linear movement). The algorithm needs this to calculate the result.
+- save the bag after moving the robot.
+
 Running the node to check rosbag file and calculate the value:
 ```bash
 ros2 launch laser_odom_calibration example.launch.py \
@@ -178,6 +188,22 @@ and wait the process until show the output:
 [io_test-1] Uncertainty LiDAR-odom-yaw : 0.0830923 deg 
 [INFO] [io_test-1]: process has finished cleanly [pid 31457]
 ```
+the result from this algorithm show the correction parameter for wheel odometry and Extrinsic 2D LiDAR parameters including the standart deviation and Uncertainty from the result. the Errors (std dev) shows how much the movement that predict from LiDAR and wheel odometry still different. Uncertainty show how certain the parameter result which solver result. I suggest to you just used the parameter result only if +-1mm and +-1deg for uncertainty result.
+
+Change the parameters in `/src/my_robot_controller/config/robot_params.yaml` with this parameters:
+```bash
+[io_test-1] -------Calibration Results-------
+[io_test-1] Axle between wheels: 0.239151
+[io_test-1] Left wheel radius: 0.0315778
+[io_test-1] Right wheel radius: 0.0316223
+```
+```bash
+/**:
+  ros__parameters:
+    left_wheel_radius: 0.0320 ---> 0.0315778
+    right_wheel_radius: 0.0320 ---> 0.0316223
+    wheel_base: 0.235 ---> 0.239151
+```
 #### Extrinsic 2D LiDAR Calibration
 
 As we mention before, we can use `OdomLaserCalibraTool` to calibrate extrinsic parameter between a LiDAR and odometry, so in this project i still use this package to check LiDAR position relative from base link that we have define in URDF file. if you have run the command on previous step after recorded /scan and /wheel_odom topic in rosbag and move the robot with some variety movement (rotation in place, forward, backward, etc), we will get this output:
@@ -194,7 +220,7 @@ we can put this value to `robot_params.yaml` to change RPLiDAR position on URDF 
      width="60%" />
 </p>
 
-In URDF file, I used  input value for x,y,z and yaw of the lidar from lidar_mount parameters on `robot_params.yaml`
+In URDF file, I used  input value for x,y,z and yaw of the lidar from lidar_mount parameters on `/src/my_robot_controller/config/robot_params.yaml`
 ```xml
 <joint name="laser_joint"
          type="fixed">
